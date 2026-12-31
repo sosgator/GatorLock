@@ -2,8 +2,10 @@
 use roxmltree::Node;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, path::Path};
+mod art;
 #[cfg(windows)]
 mod desktop;
+mod updates;
 #[cfg(windows)]
 fn main() {
     unsafe { desktop::run() }
@@ -428,9 +430,9 @@ mod tests {
     }
     #[test]
     fn palettes() {
-        assert_eq!(BASE.lines().count(), 25);
+        assert_eq!(BASE.lines().count(), 50);
         assert_eq!(ROLES.lines().count(), 56);
-        for base in 0..25 {
+        for base in 0..50 {
             let mut t = Theme {
                 base,
                 ..Default::default()
@@ -696,33 +698,39 @@ mod discord_tests {
 
 #[derive(Clone, Copy)]
 struct Gallery {
+    offset: usize,
     index: usize,
     chosen: bool,
 }
 impl Gallery {
     fn open(theme: &Theme) -> Self {
+        Self::group(theme, false)
+    }
+    fn group(theme: &Theme, premium: bool) -> Self {
+        let offset = if premium { 25 } else { 0 };
         Self {
-            index: theme.base.min(BASE.lines().count() - 1),
+            offset,
+            index: theme
+                .base
+                .checked_sub(offset)
+                .filter(|i| *i < 25)
+                .unwrap_or(0),
             chosen: false,
         }
     }
     fn select(&mut self, i: usize) {
-        if i < BASE.lines().count() {
+        if i < 25 {
             self.index = i;
             self.chosen = true
         }
     }
     fn step(&mut self, delta: isize) {
-        self.select(
-            self.index
-                .saturating_add_signed(delta)
-                .min(BASE.lines().count() - 1),
-        )
+        self.select(self.index.saturating_add_signed(delta).min(24))
     }
     fn preview(&self, original: &Theme) -> Theme {
         if self.chosen {
             Theme {
-                base: self.index,
+                base: self.offset + self.index,
                 ..Default::default()
             }
         } else {
@@ -832,5 +840,56 @@ mod startup_tests {
         };
         assert!(!pop.should_launch(true, true, &[]));
         assert!(!pop.should_launch(false, true, &[]));
+    }
+}
+
+#[test]
+fn premium_roundtrip() {
+    let old = Theme::default();
+    let mut g = Gallery::group(&old, true);
+    assert_eq!(g.preview(&old), old);
+    for i in 0..25 {
+        g.select(i);
+        let t = g.preview(&old);
+        assert_eq!(t.base, 25 + i);
+        let copy: Theme = serde_json::from_slice(&serde_json::to_vec(&t).unwrap()).unwrap();
+        assert_eq!(Gallery::group(&copy, true).index, i);
+        assert_eq!(copy, t);
+    }
+    g.step(1);
+    assert_eq!(g.index, 24);
+    g.step(-100);
+    assert_eq!(g.index, 0);
+}
+
+fn restore_rect([x, y, w, h]: Rect, maximized: bool, screen: Option<(Rect, Rect)>) -> Option<Rect> {
+    let ([l, t, r, b], [al, at, ar, ab]) = screen?;
+    let [x, y, w, h] = if maximized {
+        [al + 40, at + 40, ar - al - 80, ab - at - 80]
+    } else {
+        [l.saturating_add(x), t.saturating_add(y), w, h]
+    };
+    (w > 0 && h > 0 && x < r && y < b && x.saturating_add(w) > l && y.saturating_add(h) > t)
+        .then_some([x, y, w, h])
+}
+#[test]
+fn monitor_disconnect_and_reconnect() {
+    let saved = [10, 20, 750, 950];
+    assert_eq!(restore_rect(saved, false, None), None);
+    for (x, y, w, h) in [
+        (-1080, -200, 1080, 1920),
+        (0, 0, 2560, 1440),
+        (2560, 0, 1920, 1080),
+    ] {
+        let screen = Some(([x, y, x + w, y + h], [x, y, x + w, y + h - 50]));
+        assert_eq!(
+            restore_rect(saved, false, screen),
+            Some([x + 10, y + 20, 750, 950])
+        );
+        assert_eq!(
+            restore_rect(saved, true, screen),
+            Some([x + 40, y + 40, w - 80, h - 130])
+        );
+        assert_eq!(restore_rect([w, 0, 10, 10], false, screen), None);
     }
 }

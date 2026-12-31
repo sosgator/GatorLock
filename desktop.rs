@@ -182,31 +182,16 @@ unsafe fn sync(d: &mut Data, mode: u8) -> usize {
             }
             continue;
         }
-        let [x, y, width, height] = a.rect;
-        let [x, y, width, height] = if a.max {
-            [
-                area.left + 40,
-                area.top + 40,
-                area.right - area.left - 80,
-                area.bottom - area.top - 80,
-            ]
-        } else {
-            [
-                b.left.saturating_add(x),
-                b.top.saturating_add(y),
-                width,
-                height,
-            ]
-        };
-        if width <= 0
-            || height <= 0
-            || x >= b.right
-            || y >= b.bottom
-            || x.saturating_add(width) <= b.left
-            || y.saturating_add(height) <= b.top
-        {
+        let Some([x, y, width, height]) = restore_rect(
+            a.rect,
+            a.max,
+            Some((
+                [b.left, b.top, b.right, b.bottom],
+                [area.left, area.top, area.right, area.bottom],
+            )),
+        ) else {
             continue;
-        }
+        };
         if a.max || a.rect != win.rect || win.screen != a.screen {
             SetWindowPos(h, 0, x, y, width, height, 0x4014);
         }
@@ -302,6 +287,7 @@ struct Ui {
     start: bool,
     retry: Instant,
     note: String,
+    updater: updates::Updater,
     hit: Vec<(Rect, usize)>,
     gallery: Option<Gallery>,
     picker: Option<(usize, f64, f64, u32)>,
@@ -467,6 +453,7 @@ impl Ui {
         }
         let p = colors(&self.d.theme);
         self.hit.clear();
+        let style = self.d.theme.base;
         let hover = self.hover;
         let hits = &mut self.hit;
         let mut button = |id: usize, r: Rect, label: &str, kind: usize| {
@@ -480,7 +467,20 @@ impl Ui {
             };
             let hl = hover == id;
             grad(dc, r, if hl { mix(p[a], p[19], 0.16) } else { p[a] }, p[b]);
-            frame(dc, r, p[if hl { 24 } else { l }]);
+            if style >= 25 {
+                rounded(
+                    dc,
+                    r,
+                    [4, 10, 18, 26, 8][style % 5],
+                    if hl { mix(p[a], p[19], 0.18) } else { p[a] },
+                    p[if hl { 24 } else { l }],
+                );
+                if r[2] > 100 {
+                    fill(dc, [r[0] + 7, r[1] + r[3] / 2 - 4, 2, 8], p[f]);
+                }
+            } else {
+                frame(dc, r, p[if hl { 24 } else { l }]);
+            }
             text(dc, [r[0] + 5, r[1], r[2] - 10, r[3]], label, p[f], 15, true);
             if kind != 4 {
                 hits.push((r, id))
@@ -488,6 +488,29 @@ impl Ui {
         };
         let card = |r: Rect, title: &str| {
             grad(dc, r, p[2], p[3]);
+            if (25..50).contains(&style) {
+                let glyph = [
+                    "✦", "ϟ", "❧", "◉", "⌖", "≈", "✿", "♜", "⚙", "❄", "▲", "♦", "⌨", "⚠", "◆", "ᛟ",
+                    "★", "♣", "◎", "◭", "⚑", "⚓", "✧", "☠", "☀",
+                ][style - 25];
+                let end = if r[2] < 240 {
+                    r[0] + r[2] - 36
+                } else {
+                    r[0] + 200
+                };
+                text(dc, [end, r[1] + 8, 31, 30], glyph, p[8], 19, true);
+                if r[2] > 500 {
+                    for i in 0..26 {
+                        let x = r[0] + 245 + i * 10;
+                        let len = 3 + ((style as i32 * 7 + i * 13) % 16);
+                        fill(
+                            dc,
+                            [x, r[1] + 22 - len / 2, 4, len],
+                            mix(p[2], p[9], 0.15 + 0.4 * (1. - (i as f64 / 25.))),
+                        );
+                    }
+                }
+            }
             frame(dc, r, p[5]);
             fill(dc, [r[0] + 16, r[1], 79, 2], p[35]);
             text(
@@ -500,6 +523,7 @@ impl Ui {
             );
         };
         grad(dc, [0, 0, 1160, 720], p[0], p[1]);
+        scene(dc, [368, 5, 490, 73], style, &p);
         DrawIconEx(dc, 21, 12, logo_icon(58), 58, 58, 0, 0, DI_NORMAL);
         text(dc, [90, 8, 400, 35], "Gator Lock", p[6], 30, false);
         let palette = BASE
@@ -511,9 +535,9 @@ impl Ui {
             .unwrap();
         text(
             dc,
-            [91, 44, 600, 22],
+            [91, 44, 270, 22],
             &format!(
-                "{}   •   v0.11 Rust",
+                "{}   •   v0.12 Rust",
                 if self.d.active.is_empty() {
                     palette
                 } else {
@@ -838,7 +862,8 @@ impl Ui {
                 );
                 text(dc, [190, 235, 295, 36], palette, p[6], 16, false);
                 button(54, [496, 235, 164, 36], "Other Themes", 1);
-                button(55, [670, 235, 164, 36], "Reset all colours", 5);
+                button(56, [670, 235, 172, 36], "Premium Themes", 1);
+                button(55, [852, 235, 164, 36], "Reset all colours", 5);
                 text(
                     dc,
                     [44, 279, 840, 30],
@@ -878,7 +903,24 @@ impl Ui {
                 }
             }
         }
-        text(dc, [24, 680, 1110, 34], &self.note, p[7], 14, false);
+        let update_rect = [944, 682, 194, 33];
+        rounded(
+            dc,
+            update_rect,
+            10,
+            if self.hover == 57 { p[8] } else { p[4] },
+            p[8],
+        );
+        text(
+            dc,
+            update_rect,
+            self.updater.label(),
+            if self.hover == 57 { p[12] } else { p[6] },
+            15,
+            true,
+        );
+        self.hit.push((update_rect, 57));
+        text(dc, [24, 680, 900, 34], &self.note, p[7], 14, false);
         if self.picker.is_some() || self.name.is_some() {
             self.hit.clear();
             let mut action = |id, r: Rect, s: &str| {
@@ -1193,8 +1235,16 @@ impl Ui {
                 d.active.clear();
                 self.note = "Theme deleted.".into();
             }
-            54 => {
-                self.gallery = Some(Gallery::open(&d.theme));
+            57 => {
+                self.update_click();
+                return;
+            }
+            54 | 56 => {
+                self.gallery = Some(if id == 54 {
+                    Gallery::open(&d.theme)
+                } else {
+                    Gallery::group(&d.theme, true)
+                });
                 self.hit.clear();
                 return;
             }
@@ -1445,6 +1495,9 @@ unsafe extern "system" fn proc(h: HWND, m: u32, k: usize, l: isize) -> isize {
             .map_or(0, |q| q.1);
         match m {
             WM_TIMER => {
+                if a.poll_updates() {
+                    InvalidateRect(h, null(), 0);
+                }
                 if (a.d.locked || Instant::now() < a.retry) && GetAsyncKeyState(1) >= 0 {
                     sync(&mut a.d, 2);
                 }
@@ -1671,6 +1724,7 @@ pub unsafe fn run() {
         start: startup(None),
         retry: Instant::now(),
         note,
+        updater: updates::Updater::new(),
         hit: vec![],
         gallery: None,
         picker: None,
@@ -1753,6 +1807,7 @@ impl Ui {
         self.hit.clear();
         let p = colors(&g.preview(&self.d.theme));
         grad(dc, [0, 0, 1160, 720], p[0], p[1]);
+        scene(dc, [360, 5, 500, 72], g.preview(&self.d.theme).base, &p);
         DrawIconEx(dc, 24, 12, logo_icon(58), 58, 58, 0, 0, DI_NORMAL);
         text(dc, [95, 14, 440, 52], "Theme", p[6], 27, false);
         let close = [1080, 21, 48, 40];
@@ -1779,19 +1834,34 @@ impl Ui {
         fill(dc, [24, 123, 1112, 1], p[5]);
         fill(dc, [30, 121, 117, 3], p[8]);
         rounded(dc, [24, 143, 1112, 464], 18, p[2], p[5]);
-        text(dc, [48, 154, 420, 38], "Default Themes", p[6], 20, false);
+        text(
+            dc,
+            [48, 154, 420, 38],
+            if g.offset == 25 {
+                "Premium Themes"
+            } else {
+                "Other Themes"
+            },
+            p[6],
+            20,
+            false,
+        );
         text(
             dc,
             [900, 154, 206, 38],
-            "25 built-in themes",
+            if g.offset == 25 {
+                "25 free themes"
+            } else {
+                "25 built-in themes"
+            },
             p[7],
             14,
             true,
         );
-        for (i, line) in BASE.lines().enumerate() {
+        for (i, line) in BASE.lines().skip(g.offset).take(25).enumerate() {
             let name = line.split('|').next().unwrap_or("");
             let q = colors(&Theme {
-                base: i,
+                base: i + g.offset,
                 ..Default::default()
             });
             let id = 300 + i;
@@ -1817,14 +1887,18 @@ impl Ui {
                 rounded(dc, [x + 1, y + 1, w - 2, h - 2], 15, bg, p[8]);
                 text(dc, [x + w - 32, y + 5, 25, 25], "✓", p[8], 16, true);
             }
-            for (j, key) in [0, 4, 6, 9, 8].iter().enumerate() {
-                rounded(
-                    dc,
-                    [x + 52 + j as i32 * 18, y + 9, 28, 28],
-                    28,
-                    q[*key],
-                    mix(bg, q[*key], 0.4),
-                );
+            if g.offset == 25 {
+                scene(dc, [x + 10, y + 5, w - 46, 34], 25 + i, &q);
+            } else {
+                for (j, key) in [0, 4, 6, 9, 8].iter().enumerate() {
+                    rounded(
+                        dc,
+                        [x + 52 + j as i32 * 18, y + 9, 28, 28],
+                        28,
+                        q[*key],
+                        mix(bg, q[*key], 0.4),
+                    );
+                }
             }
             text(dc, [x + 4, y + 38, w - 8, 25], name, p[6], 15, true);
         }
@@ -1867,5 +1941,90 @@ impl Ui {
             text(dc, rect, label, fg, 16, true);
             self.hit.push((rect, id));
         }
+    }
+}
+
+unsafe fn scene(dc: HDC, [x, y, w, h]: Rect, base: usize, p: &[u32; 56]) {
+    if !(25..50).contains(&base) {
+        return;
+    }
+    thread_local! {static ART:RefCell<BTreeMap<usize,([u32;56],Vec<u32>)>>=RefCell::new(BTreeMap::new());}
+    ART.with(|store| {
+        let mut cache = store.borrow_mut();
+        let entry = cache
+            .entry(base)
+            .or_insert_with(|| (*p, art::banner(base - 25, p)));
+        if entry.0 != *p {
+            *entry = (*p, art::banner(base - 25, p));
+        }
+        let mut bi: BITMAPINFO = std::mem::zeroed();
+        let b = &mut bi.bmiHeader;
+        b.biSize = std::mem::size_of_val(b) as u32;
+        b.biWidth = art::W;
+        b.biHeight = -art::H;
+        b.biPlanes = 1;
+        b.biBitCount = 32;
+        let mode = SetStretchBltMode(dc, HALFTONE);
+        StretchDIBits(
+            dc,
+            x,
+            y,
+            w,
+            h,
+            0,
+            0,
+            art::W,
+            art::H,
+            entry.1.as_ptr().cast(),
+            &bi,
+            DIB_RGB_COLORS,
+            SRCCOPY,
+        );
+        SetStretchBltMode(dc, mode);
+    });
+}
+impl Ui {
+    unsafe fn update_click(&mut self) {
+        if self.updater.busy() {
+            return;
+        }
+        if let Some(o) = &self.updater.offer {
+            if msg(self.h,&format!("Gator Lock {}\n\n{}\n\nDownload the installer and close Gator Lock to run setup? Your settings will be preserved.",o.tag,o.notes),MB_YESNO|MB_DEFBUTTON2)!=IDYES{return}
+        }
+        self.updater.start(true);
+    }
+    unsafe fn poll_updates(&mut self) -> bool {
+        let Some(outcome) = self.updater.poll() else {
+            return false;
+        };
+        match outcome {
+            Err(e) => {
+                if self.updater.manual {
+                    self.note = e.into()
+                }
+            }
+            Ok(updates::Event::Checked(offer)) => {
+                self.updater.offer = offer;
+                if self.updater.offer.is_some() {
+                    self.note =
+                        "A new release is available. Click Update available for details.".into();
+                    if self.updater.manual {
+                        self.update_click()
+                    }
+                } else if self.updater.manual {
+                    self.note = "Gator Lock is up to date.".into()
+                }
+            }
+            Ok(updates::Event::Ready(path)) => {
+                if save(&self.dir, &self.d).is_err() {
+                    self.note = "Cannot save settings. Installation cancelled.".into()
+                } else if Command::new(path).spawn().is_ok() {
+                    DestroyWindow(self.h);
+                } else {
+                    self.note = "Could not start the installer.".into()
+                }
+            }
+        }
+        true
     }
 }

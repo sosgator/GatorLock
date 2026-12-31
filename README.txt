@@ -1,17 +1,23 @@
-GATOR LOCK 0.11  /  Rust test build for Windows 10 and 11 x64
+GATOR LOCK 0.12.0  |  Windows 10 and 11 x64
 
-The dashboard stays at its launch size. It uses a 1160 x 720 client area
-and scales down at launch for smaller screens. Minimize is available.
-Version 0.11 keeps your layout and settings from 0.10. Back up rust-v06.json before
-upgrading if you want a separate copy. Editing a colour updates its whole
-group. Use Save As to keep the old profile.
+Gator Lock remembers your windows across multiple monitors and puts them
+back when they move. All 50 themes are free.
 
-1. Exit the old copy from the system tray. Extract to a permanent folder.
-2. Open GatorLock.exe. The executable is unsigned. No Rust installation is needed.
-3. Check your saved windows before enabling sign-in. If enabled previously,
-   switch sign-in off and on again in Settings to point Windows at this copy.
-4. Closing the dashboard hides it. Right-click the tray icon to exit.
- 
+Installation
+Exit the previous copy using the tray menu. Run GatorLock-Setup.exe from
+GitHub Releases. Setup installs for your account and adds a Start menu
+shortcut. Builds are unsigned. Existing settings stay in place. Keep
+a separate copy of %LOCALAPPDATA%\GatorLock before upgrading.
+Closing the dashboard hides it. Use the tray menu to exit.
+
+Updates
+The bottom-right button checks GitHub Releases. The app also checks once
+on launch. Checks use Windows curl and send no saved window information.
+Click Update available to read the notes. Confirm to download and verify
+the installer against the GitHub asset digest, close the app and run setup.
+If using a portable copy, this installs to the default per-user location.
+Use GitHub Releases for older versions and their release notes.
+
 Windows startup
 Use the switch beside each saved app to choose what Gator Lock launches.
 Windows startup above the list and the sign-in checkbox in Preferences
@@ -42,7 +48,7 @@ in " - Discord" are normally treated as the main window. Other apps such as
 Edge still track one selected window per executable.
 
 Settings > Theme
-Click Other Themes to browse 25 presets. Select a tile or use arrow keys
+Choose Other Themes for 25 palettes or Premium Themes for 25 illustrated styles. Select a tile or use arrow keys
 to preview colours. Cancel or Esc keeps the current theme. Apply theme,
 Enter or Customize accepts the preview and returns to the editor.
 Select any of six colours to open the colour wheel. Save As creates a new
@@ -56,7 +62,12 @@ save in rust-v06.bak. Old XML files stay unchanged. To roll back, disable
 sign-in, exit, then open the old program and re-enable sign-in if desired.
 
 Development
-Run cargo test --locked for logic tests.
-Build with Rust and MinGW-w64 GCC and windres on PATH from the repository root using
+Run cargo test --locked at the repository root.
+Install Rust target x86_64-pc-windows-gnu, MinGW-w64 and NSIS.
+Put x86_64-w64-mingw32-gcc and x86_64-w64-mingw32-windres on PATH.
 cargo build --locked --release --target x86_64-pc-windows-gnu
-The Windows GUI, tray, startup and physical display behaviour need live testing.
+makensis setup.nsi
+
+Manual checks before deployment
+Verify sign-in selections, multiple displays and reconnects, tray exit,
+Discord pop-outs, dashboard scaling, and updates with a saved layout.
