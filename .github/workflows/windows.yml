@@ -1,0 +1,23 @@
+name: Windows x64
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo test --locked
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64 nsis
+          rustup target add x86_64-pc-windows-gnu
+          cargo build --locked --release --target x86_64-pc-windows-gnu
+          makensis setup.nsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GatorLock-Windows-x64
+          path: GatorLock-Setup.exe
+          if-no-files-found: error
