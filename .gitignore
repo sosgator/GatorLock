@@ -1,0 +1,8 @@
+/target/
+*.exe
+*.zip
+*.bak
+rust-v*.json
+.env*
+*.pfx
+*.pem

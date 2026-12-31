@@ -1,0 +1,56 @@
+General	Background	Window background	#070E19
+General	Glow	Window gradient	#11233E
+General	Surface	Card background	#101C2C
+General	CardEnd	Card gradient	#122031
+General	Surface2	Secondary surface	#17283A
+General	Line	General borders	#2A4761
+General	Text	Main text	#E9F3FF
+General	Muted	Secondary text	#A2B9CD
+General	Accent	Primary accent	#B8FB31
+General	Accent2	Secondary accent	#37A6FF
+Buttons	PrimaryFill	Primary button fill	#B8FB31
+Buttons	PrimaryGradient	Primary button gradient	#96E466
+Buttons	PrimaryText	Primary button text	#0B1612
+Buttons	PrimaryBorder	Primary button border	#BFF94F
+Buttons	SecondaryFill	Secondary button fill	#17283A
+Buttons	SecondaryGradient	Secondary button gradient	#152536
+Buttons	SecondaryText	Secondary button text	#E9F3FF
+Buttons	SecondaryBorder	Secondary button border	#2A4761
+Buttons	SubtleFill	Subtle button fill	#101C2C
+Buttons	HoverTint	Button hover tint	#B8FB31
+Buttons	PressedTint	Button pressed tint	#070E19
+Buttons	DisabledFill	Disabled button fill	#121F30
+Buttons	DisabledText	Disabled button text	#A2B9CD
+Buttons	RemoveText	Remove button text	#DCAFB5
+Buttons	FocusRing	Keyboard focus ring	#37A6FF
+Lists and fields	ListBackground	Saved windows background	#101C2C
+Lists and fields	RowFill	Saved window row	#17283A
+Lists and fields	SelectedRowFill	Selected window row	#2A4138
+Lists and fields	RowBorder	Row border	#2A4761
+Lists and fields	SelectedRowBorder	Selected row border	#B8FB31
+Lists and fields	InputFill	Dropdown / field background	#101C2C
+Lists and fields	InputText	Dropdown / field text	#E9F3FF
+Lists and fields	InputSelection	Dropdown selection	#17283A
+Lists and fields	InputSelectedText	Dropdown selected text	#E9F3FF
+Lists and fields	RowIconFallback	Missing app icon	#B8FB31
+Status and toggles	LockedText	Locked status	#B8FB31
+Status and toggles	UnlockedText	Unlocked status	#A2B9CD
+Status and toggles	CheckFill	Checked box fill	#B8FB31
+Status and toggles	CheckMark	Check mark	#0B1612
+Status and toggles	CheckBorder	Checkbox border	#2A4761
+Status and toggles	CheckText	Checkbox label	#E9F3FF
+Monitor map	MonitorFill	Monitor background	#101D2C
+Monitor map	MonitorGradient	Monitor gradient	#070E19
+Monitor map	MonitorBorder	Monitor border	#2A4761
+Monitor map	MainMonitorBorder	Primary monitor border	#B8FB31
+Monitor map	MonitorLabelFill	Monitor label background	#0D1827
+Monitor map	MonitorLabelText	Monitor label text	#E9F3FF
+Monitor map	MonitorResolutionText	Resolution text	#A2B9CD
+Monitor map	WindowLabelText	Window label text	#E9F3FF
+Monitor map	WindowFillBase	Window overlay base	#17283A
+Monitor map	WindowEndBase	Window overlay gradient base	#070E19
+Monitor map	Window1	Window outline / tint 1	#B8FB31
+Monitor map	Window2	Window outline / tint 2	#37A6FF
+Monitor map	Window3	Window outline / tint 3	#8F82F3
+Monitor map	Window4	Window outline / tint 4	#579DF4
+Monitor map	Window5	Window outline / tint 5	#DF965D

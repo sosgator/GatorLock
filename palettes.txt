@@ -1,0 +1,25 @@
+Emerald Glass|071613|104335|102722|173a30|2b5648|edfdf6|a4c7b7|36e591|71f4c3
+Midnight Command|070e19|11233e|101c2c|17283a|2a4761|e9f3ff|a2b9cd|b8fb31|37a6ff
+Graphite Pro|c5cdd5|f2f6f8|f3f6f9|dce4ec|b4c1cb|1b2a36|566674|127a48|238b9e
+Obsidian Gold|110f10|3c2b17|211d1a|332a22|61503a|ffefd5|c8b697|e7b965|e1a54f
+Arctic Frost|dceef5|f6fbff|f7fcff|e8f4fa|accbdc|183e55|526d7d|1769b0|57a6ca
+Carbon Fiber|090a0d|292e39|171b23|212833|353d48|f2f5f7|a5acb5|ff704f|ffc680
+Neon Circuit|080d11|10282a|0c1920|142c32|245246|e8fff3|97c5b8|42f5c8|a1ff4f
+Royal Amethyst|120c20|3d214f|251a38|3a2851|634578|fbf0ff|c7aed7|bb98ff|ef9ded
+Pacific Dusk|0c1c2a|244156|162e3e|244557|45647a|eef9ff|b0c8d4|60d0e5|81a9ff
+Sunset Ember|21140f|592c24|35231e|4d3029|755148|fff2e6|d2af9e|ff9b65|ffc96b
+Studio Mono|ebebeb|ffffff|ffffff|eeeeee|bcbcbc|151515|616161|282828|717171
+Cyber Violet|0b0918|2d164c|14112a|251c3b|55417a|f6f0ff|b9b0d3|ef74ff|5c9dff
+Forest Tactical|121a13|253b25|1f2c20|2c3c2a|4b6044|eaf3df|aab89a|b5db75|e8ca76
+Aurora|081e26|243753|132d35|213d4b|3c6070|ecffff|a8cbd3|7cf6cb|bfb0ff
+Slate Minimal|26313b|475460|343f4a|404e5a|61717e|f4f8fa|b2c1ca|8dd3e5|b7d4f2
+Copper Alloy|201813|56372a|372921|49382d|765547|fff4ec|d4b6a0|e6a274|efce8f
+Cobalt Pulse|071229|194373|112645|1e3a59|355a87|edf7ff|b2c9e3|65b5ff|69e9ec
+Deep Ocean|081b26|104454|102e3a|17424c|31646d|e9fdfa|a0c8ce|36dbc6|87ccef
+Glacier Mint|dcefe9|f8fffc|f5fcf9|e5f2ed|a9ccc0|19483d|55776d|16866b|299ba4
+Espresso|231a18|46322b|392c27|503c32|755a49|fff2e4|c6ac9a|dead80|e9ca9b
+Crimson Night|180a12|3c1428|2b1522|3c2030|673c4e|fff0f4|d6b0c1|ff748d|ffc1a4
+Champagne Glass|e8e1d3|fffbf0|fffaf1|f2e9da|cbb89a|3d3326|786b56|8c642a|b69353
+Matrix Moss|0b170c|1c3720|142516|223a23|3a5b3a|efffe7|a5c3a0|95f56e|c5dc66
+Porcelain Jade|dde8e3|fbfffc|f8fbfa|e5eeea|b6cdc1|253e34|60786c|2c8060|87aa85
+Eclipse|0c0c13|272b40|1a1c29|262a3c|4a5166|f3f3ff|b9bad0|9d9cff|e2bdff
